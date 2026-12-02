@@ -14,6 +14,7 @@ import { useCallback, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { getStatus } from '@shared/api';
 import type { BootstrapData, ConnectionStatus } from '@shared/types';
+import ErrorBoundary from '@shared/components/ErrorBoundary';
 import ClassesPanel from './components/ClassesPanel';
 import ConnectPanel from './components/ConnectPanel';
 import ConnectedPanel from './components/ConnectedPanel';
@@ -104,7 +105,11 @@ export default function App() {
 						status={ status }
 						onDisconnected={ refreshStatus }
 					/>
-					<ClassesPanel />
+					{ /* A crash in the class browser must not take the studio name
+					     and Disconnect with it (QA BS-WP-02). */ }
+					<ErrorBoundary>
+						<ClassesPanel />
+					</ErrorBoundary>
 				</div>
 			) }
 		</div>
