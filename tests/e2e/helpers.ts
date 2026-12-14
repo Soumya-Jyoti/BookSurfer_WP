@@ -59,7 +59,12 @@ export async function completeConsent(
 ): Promise< void > {
 	const popup = await page.waitForEvent( 'popup' );
 	await popup.waitForLoadState();
-	await popup.click( approve ? 'text=Approve' : 'text=Deny' );
+	// The button, by its role: a plain `text=Approve` also matches the page's
+	// "Approve access for:" line, which comes first, and clicking that approves
+	// nothing, so no test ever reached the connected screens (QA BS-WP-02).
+	await popup
+		.getByRole( 'button', { name: approve ? 'Approve' : 'Deny' } )
+		.click();
 	await popup.waitForLoadState();
 }
 

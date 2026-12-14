@@ -36,7 +36,8 @@ test( 'connects, shows the studio, and lists classes', async ( { page } ) => {
 
 	// Price formatting carried over from the Framer plugin.
 	await expect( page.getByText( '₹500' ) ).toBeVisible();
-	await expect( page.getByText( 'Free' ) ).toBeVisible();
+	// Exact: the stub also has a class called "Free Community Flow".
+	await expect( page.getByText( 'Free', { exact: true } ) ).toBeVisible();
 
 	await disconnect( page );
 } );

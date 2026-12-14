@@ -20,6 +20,7 @@ import { calendar } from '@wordpress/icons';
 import { getStatus } from '@shared/api';
 import AllInOneStyleSelector from '@shared/components/AllInOneStyleSelector';
 import ClassList, { type ClassSelection } from '@shared/components/ClassList';
+import ErrorBoundary from '@shared/components/ErrorBoundary';
 import ErrorNotice from '@shared/components/ErrorNotice';
 import LayoutSelector from '@shared/components/LayoutSelector';
 import {
@@ -294,13 +295,15 @@ export default function Edit( { attributes, setAttributes }: EditProps ) {
 							settingsUrl={ blockConfig?.settingsUrl }
 						/>
 					) : (
-						<ClassList
-							classes={ classes }
-							studio={ studio }
-							loading={ loading }
-							onSelect={ handleSelect }
-							onRefresh={ () => refresh( true ) }
-						/>
+						<ErrorBoundary>
+							<ClassList
+								classes={ classes }
+								studio={ studio }
+								loading={ loading }
+								onSelect={ handleSelect }
+								onRefresh={ () => refresh( true ) }
+							/>
+						</ErrorBoundary>
 					) }
 					{ isConfigured && (
 						<div className="bs-mt-4 bs-flex bs-justify-end">
