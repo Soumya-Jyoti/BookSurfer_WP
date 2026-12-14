@@ -216,6 +216,95 @@ class Test_Shortcode extends WP_UnitTestCase {
 	}
 
 	/**
+	 * QA BS-WP-06: a shortcode written without handle= keeps rendering after a
+	 * disconnect, from the studio the site was last connected to.
+	 *
+	 * @return void
+	 */
+	public function test_shortcode_without_handle_survives_disconnect() {
+		wp_set_current_user( 0 );
+
+		$html_before = do_shortcode( '[booksurfer id="42"]' );
+		$this->store->clear();
+		$html_after = do_shortcode( '[booksurfer id="42"]' );
+
+		$this->assertStringContainsString( 'demo-studio/book/42', $html_after );
+		$this->assertSame( $html_before, $html_after );
+
+		// The studio-wide forms depend on the handle alone.
+		$this->assertStringContainsString( 'demo-studio/book', do_shortcode( '[booksurfer variant="allInOne"]' ) );
+		$this->assertStringContainsString( 'demo-studio/schedule', do_shortcode( '[booksurfer variant="schedule"]' ) );
+	}
+
+	/**
+	 * Connecting a different studio replaces the one remembered from before.
+	 *
+	 * @return void
+	 */
+	public function test_reconnecting_another_studio_wins_over_the_remembered_one() {
+		$this->store->clear();
+		$this->store->set( 'access', 'refresh', 1800 );
+		$this->store->set_studio( 'second-studio', 'Second Studio' );
+
+		$this->assertStringContainsString( 'second-studio/book/42', do_shortcode( '[booksurfer id="42"]' ) );
+
+		$this->store->clear();
+		$this->assertStringContainsString( 'second-studio/book/42', do_shortcode( '[booksurfer id="42"]' ) );
+	}
+
+	/**
+	 * QA BS-WP-06: on a site that has never been connected, a shortcode that names
+	 * a class tells the editor what is really missing (a studio), and does not send
+	 * them to block settings a shortcode does not have.
+	 *
+	 * @return void
+	 */
+	public function test_shortcode_notice_names_the_missing_studio() {
+		delete_option( Token_Store::OPTION );
+		delete_option( Token_Store::LAST_HANDLE_OPTION );
+
+		$editor = self::factory()->user->create( array( 'role' => 'editor' ) );
+		wp_set_current_user( $editor );
+		$html = do_shortcode( '[booksurfer id="42"]' );
+
+		$this->assertStringNotContainsString( '<iframe', $html );
+		$this->assertStringContainsString( 'which studio', $html );
+		$this->assertStringContainsString( 'handle=', $html );
+		$this->assertStringNotContainsString( 'block settings', $html );
+
+		wp_set_current_user( 0 );
+		$this->assertSame( '', do_shortcode( '[booksurfer id="42"]' ) );
+	}
+
+	/**
+	 * A shortcode with no class gets shortcode wording, not the block's.
+	 *
+	 * @return void
+	 */
+	public function test_shortcode_notice_for_a_missing_class() {
+		$editor = self::factory()->user->create( array( 'role' => 'editor' ) );
+		wp_set_current_user( $editor );
+		$html = do_shortcode( '[booksurfer]' );
+
+		$this->assertStringContainsString( 'not configured', $html );
+		$this->assertStringContainsString( '[booksurfer id=', $html );
+		$this->assertStringNotContainsString( 'block settings', $html );
+	}
+
+	/**
+	 * The block keeps its own wording.
+	 *
+	 * @return void
+	 */
+	public function test_block_notice_points_at_the_block_settings() {
+		$this->assertStringContainsString(
+			'block settings',
+			booksurfer_misconfigured_message( array( 'source' => 'block' ) )
+		);
+		$this->assertStringContainsString( 'block settings', booksurfer_misconfigured_message( array() ) );
+	}
+
+	/**
 	 * The src attribute is escaped.
 	 *
 	 * @return void

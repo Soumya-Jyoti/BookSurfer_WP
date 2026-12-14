@@ -194,6 +194,31 @@ class Test_Token_Store extends WP_UnitTestCase {
 	}
 
 	/**
+	 * QA BS-WP-06: clear() drops the tokens but puts the studio handle aside, so
+	 * booking forms already on the site can still be built.
+	 *
+	 * @return void
+	 */
+	public function test_clear_keeps_the_studio_handle_for_embeds() {
+		$this->assertSame( '', $this->store->get_embed_handle(), 'Nothing to fall back to before a first connect.' );
+
+		$this->store->set( 'a', 'VERY-SECRET-REFRESH', 1800 );
+		$this->store->set_studio( 'demo-studio', 'Demo Studio' );
+		$this->assertSame( 'demo-studio', $this->store->get_embed_handle() );
+
+		$this->store->clear();
+
+		$this->assertNull( $this->store->get_studio() );
+		$this->assertSame( 'demo-studio', $this->store->get_embed_handle() );
+		$this->assertSame( 'demo-studio', get_option( Token_Store::LAST_HANDLE_OPTION ) );
+
+		// Clearing a connection that has no handle does not wipe the remembered one.
+		$this->store->set( 'a', 'b', 1800 );
+		$this->store->clear();
+		$this->assertSame( 'demo-studio', $this->store->get_embed_handle() );
+	}
+
+	/**
 	 * Studio metadata is preserved across a token rotation.
 	 *
 	 * @return void
