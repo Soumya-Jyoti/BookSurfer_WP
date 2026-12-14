@@ -45,6 +45,17 @@ class Token_Store {
 	const DEGRADED_OPTION = 'booksurfer_crypto_degraded';
 
 	/**
+	 * Option remembering the handle of the studio this site last connected to.
+	 *
+	 * A studio handle is public: it is part of every booking-form URL. It is kept
+	 * when the connection is cleared, so a [booksurfer] shortcode written without
+	 * handle= keeps rendering after a disconnect (QA BS-WP-06). Uninstall removes it.
+	 *
+	 * @var string
+	 */
+	const LAST_HANDLE_OPTION = 'booksurfer_last_studio_handle';
+
+	/**
 	 * Stored-shape schema version.
 	 *
 	 * @var int
@@ -113,11 +124,21 @@ class Token_Store {
 	}
 
 	/**
-	 * Clear the connection entirely.
+	 * Clear the connection: the tokens, the studio name and the connected-since date.
+	 *
+	 * Every way of losing the connection ends here (Disconnect, a revoked grant, a
+	 * rotated salt), so this is where the studio handle is put aside for the
+	 * booking forms already on the site. See LAST_HANDLE_OPTION.
 	 *
 	 * @return void
 	 */
 	public function clear() {
+		$studio = $this->get_studio();
+		if ( null !== $studio && '' !== $studio['handle'] ) {
+			// autoload=no: read only when a shortcode renders on a disconnected site.
+			update_option( self::LAST_HANDLE_OPTION, $studio['handle'], false );
+		}
+
 		delete_option( self::OPTION );
 		delete_option( self::RECONNECT_OPTION );
 	}
@@ -200,6 +221,25 @@ class Token_Store {
 			'name'         => (string) ( $data['studio_name'] ?? '' ),
 			'connected_at' => (int) ( $data['connected_at'] ?? 0 ),
 		);
+	}
+
+	/**
+	 * The studio handle a booking form falls back to when it names none itself.
+	 *
+	 * The connected studio's handle; on a disconnected site, the handle of the
+	 * studio it was last connected to (QA BS-WP-06). Empty on a site that has never
+	 * been connected. Not sanitised here: callers allowlist it before use.
+	 *
+	 * @return string
+	 */
+	public function get_embed_handle() {
+		$studio = $this->get_studio();
+		if ( null !== $studio && '' !== $studio['handle'] ) {
+			return $studio['handle'];
+		}
+
+		$last = get_option( self::LAST_HANDLE_OPTION, '' );
+		return is_string( $last ) ? $last : '';
 	}
 
 	/**

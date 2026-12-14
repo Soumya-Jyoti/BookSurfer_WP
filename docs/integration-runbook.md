@@ -198,8 +198,10 @@ Other quick checks:
 - **Classes empty but connected** → the owner's studio has no classes yet, or no `handle`/
   `studio_slug` set (the universal embed URL is null without one).
 - **Front end renders nothing after disconnect for a *shortcode*** → a shortcode without an
-  explicit `handle=` relies on the stored studio, which disconnect clears. Blocks embed the
-  handle and are unaffected. Pin `handle=` in shortcodes you publish.
+  explicit `handle=` relies on the stored studio. Fixed (QA BS-WP-06): disconnect now puts
+  the handle aside in `booksurfer_last_studio_handle`, and the shortcode falls back to it.
+  It can still happen on a site that was never connected: the editor notice then says that
+  the form names no studio. Blocks embed the handle and were never affected.
 
 ---
 

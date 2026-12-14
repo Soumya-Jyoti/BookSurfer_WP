@@ -98,6 +98,7 @@ class Block {
 		$attributes = is_array( $attributes ) ? $attributes : array();
 
 		$atts = array(
+			'source'        => 'block', // Picks the wording of the editor notice.
 			'variant'       => $attributes['variant'] ?? 'class',
 			'studioHandle'  => $attributes['studioHandle'] ?? '',
 			'classId'       => $attributes['classId'] ?? '',

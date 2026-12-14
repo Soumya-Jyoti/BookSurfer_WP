@@ -118,6 +118,7 @@ class Test_Lifecycle extends WP_UnitTestCase {
 		$this->store->set_studio( 'demo-studio', 'Demo Studio' );
 		update_option( 'booksurfer_schema_version', 1 );
 		update_option( 'booksurfer_needs_reconnect', 1 );
+		update_option( 'booksurfer_last_studio_handle', 'demo-studio' );
 		set_transient( 'booksurfer_classes_abc', array( 'cached' => true ), 300 );
 		set_transient( 'booksurfer_pending_connect', 'abc', 300 );
 

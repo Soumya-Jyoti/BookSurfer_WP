@@ -30,6 +30,7 @@ function booksurfer_uninstall_site() {
 		'booksurfer_refresh_lock',
 		'booksurfer_needs_reconnect',
 		'booksurfer_crypto_degraded',
+		'booksurfer_last_studio_handle',
 	);
 	foreach ( $options as $option ) {
 		delete_option( $option );

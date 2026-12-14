@@ -421,7 +421,7 @@ if ( ! function_exists( 'booksurfer_render_embed' ) ) {
 
 		$src = booksurfer_build_embed_url( $atts );
 		if ( '' === $src ) {
-			return booksurfer_render_misconfigured_notice();
+			return booksurfer_render_misconfigured_notice( $atts );
 		}
 
 		$dimensions = booksurfer_resolve_dimensions( $atts );
@@ -471,9 +471,10 @@ if ( ! function_exists( 'booksurfer_render_misconfigured_notice' ) ) {
 	 * BSWP-37: logged-in editors see an inline notice on a misconfigured embed;
 	 * anonymous visitors see nothing. Rendering is suppressed in feed/REST/AMP.
 	 *
+	 * @param array<string,mixed> $atts The attributes that built no embed URL.
 	 * @return string
 	 */
-	function booksurfer_render_misconfigured_notice() {
+	function booksurfer_render_misconfigured_notice( array $atts = array() ) {
 		if ( booksurfer_is_suppressed_context() ) {
 			return '';
 		}
@@ -485,7 +486,42 @@ if ( ! function_exists( 'booksurfer_render_misconfigured_notice' ) ) {
 		}
 		return sprintf(
 			'<div class="booksurfer-notice" style="padding:12px;border:1px dashed #d63638;color:#d63638;font-size:13px">%s</div>',
-			esc_html__( 'Book Surfer: this booking form is not configured. Pick a class in the block settings.', 'book-surfer' )
+			esc_html( booksurfer_misconfigured_message( $atts ) )
 		);
+	}
+}
+
+if ( ! function_exists( 'booksurfer_misconfigured_message' ) ) {
+	/**
+	 * What to tell an editor about an embed that rendered nothing.
+	 *
+	 * QA BS-WP-06: a shortcode used to get the block's wording ("Pick a class in the
+	 * block settings"), which sent the editor to a screen the shortcode does not
+	 * have, and said so even when the shortcode named a class and the real problem
+	 * was that no studio could be worked out. A shortcode now gets its own wording,
+	 * naming what is missing.
+	 *
+	 * @param array<string,mixed> $atts The attributes that built no embed URL. `source`
+	 *                                  is 'shortcode' for a [booksurfer] shortcode.
+	 * @return string Plain text, not escaped.
+	 */
+	function booksurfer_misconfigured_message( array $atts ) {
+		if ( 'shortcode' !== ( $atts['source'] ?? '' ) ) {
+			return __( 'Book Surfer: this booking form is not configured. Pick a class in the block settings.', 'book-surfer' );
+		}
+
+		// Every kind of form needs a studio, so that comes first.
+		if ( '' === booksurfer_sanitize_handle( $atts['studioHandle'] ?? '' ) ) {
+			/* translators: Do not translate handle="your-studio": it is shortcode syntax. */
+			return __( 'Book Surfer: this booking form cannot be shown, because it does not say which studio it belongs to. Connect your studio on the Book Surfer settings page, or add handle="your-studio" to the shortcode.', 'book-surfer' );
+		}
+
+		$variant = isset( $atts['variant'] ) ? (string) $atts['variant'] : 'class';
+		if ( 'class' === $variant && '' === booksurfer_sanitize_class_id( $atts['classId'] ?? '' ) ) {
+			/* translators: Do not translate [booksurfer id="123"]: it is shortcode syntax. */
+			return __( 'Book Surfer: this booking form is not configured. Add a class to the shortcode, for example [booksurfer id="123"]. The Book Surfer settings page has a ready-made shortcode for each class.', 'book-surfer' );
+		}
+
+		return __( 'Book Surfer: this booking form is not configured. Check the attributes of the shortcode.', 'book-surfer' );
 	}
 }
