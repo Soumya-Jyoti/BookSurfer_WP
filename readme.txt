@@ -2,9 +2,9 @@
 Contributors: booksurfer
 Tags: booking, appointments, yoga, dance studio, scheduling
 Requires at least: 6.4
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,8 +41,9 @@ the Book Surfer service itself is a separate, proprietary product.
 
 The plugin communicates with Book Surfer in these ways:
 
-* **When you connect:** your site opens `https://booksurfer.in/connect/wordpress` in a
-  popup so you can approve access. Your site URL is sent so you can see which site is
+* **When you connect:** your site tells `https://api.booksurfer.in` that a connection is
+  starting, then opens `https://booksurfer.in/connect/wordpress` in a popup so you can
+  approve access. Your site URL is sent in both steps so you can see which site is
   requesting access. Your site then exchanges a one-time code with
   `https://api.booksurfer.in` to obtain access tokens, which are stored on your server.
 * **In the admin and block editor:** your site requests your class list from
@@ -128,6 +129,12 @@ radius, and they apply to the live form.
 
 == Changelog ==
 
+= 1.0.1 =
+* Fixed: the settings screen and the block went blank after connecting a studio.
+* Fixed: a `[booksurfer]` shortcode without `handle=` stopped showing its form after a disconnect. Published forms now keep working.
+* Improved: a shortcode that cannot show a form now tells editors what is missing. Visitors still see nothing.
+* Improved: connecting shows a short code, here and in the Book Surfer window, so you can check that both belong to the same request.
+
 = 1.0.0 =
 * Initial release.
 * Gutenberg block with class picker, live editor preview, and layout/size/styling controls.
@@ -136,6 +143,9 @@ radius, and they apply to the live form.
 * Secure server-side connection with encrypted token storage.
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+Fixes a blank settings screen and block after connecting your studio. Update before you connect.
 
 = 1.0.0 =
 Initial release.

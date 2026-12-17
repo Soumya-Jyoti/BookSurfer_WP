@@ -3,7 +3,7 @@
  * Plugin Name:       Book Surfer
  * Plugin URI:        https://github.com/Soumya-Jyoti/BookSurfer_WP
  * Description:       Add live Book Surfer booking forms and class schedules to any page with a block or shortcode.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            Book Surfer
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // BSWP-8: core constants. BOOKSURFER_API_BASE is defined (and made filterable) inside Plugin::define_constants().
-define( 'BOOKSURFER_VERSION', '1.0.0' );
+define( 'BOOKSURFER_VERSION', '1.0.1' );
 define( 'BOOKSURFER_FILE', __FILE__ );
 define( 'BOOKSURFER_PATH', plugin_dir_path( __FILE__ ) );
 define( 'BOOKSURFER_URL', plugin_dir_url( __FILE__ ) );
