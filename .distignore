@@ -83,6 +83,13 @@ bin
 # Directory art: published to SVN assets/ by hand or by the deploy action, never to trunk/
 .wordpress-org
 
+# Working files kept next to the code (bug trackers, fix plans). Git ignores them
+# locally, but bin/build.sh copies the folder, not the git tree, so without these
+# lines they would be published.
+*.xlsx
+*.csv
+QA-*.md
+
 # Local env / editors / OS
 .env
 .env.local
